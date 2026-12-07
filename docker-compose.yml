@@ -1,0 +1,16 @@
+# Geliştirme veritabanı: docker compose up -d
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: perdeci
+      POSTGRES_USER: perdeci
+      POSTGRES_PASSWORD: perdeci
+      TZ: Europe/Istanbul
+    ports:
+      - "5432:5432"
+    volumes:
+      - perdeci-veri:/var/lib/postgresql/data
+
+volumes:
+  perdeci-veri:

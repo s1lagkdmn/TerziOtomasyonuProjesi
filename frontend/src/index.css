@@ -1,0 +1,51 @@
+/* Mobil öncelikli temel stiller. Geniş ekran ayarları en altta. */
+:root {
+  --ana-renk: #7a3e2b;
+  --zemin: #fdf6ec;
+  --yazi: #2b211c;
+  --cizgi: #e6d8c6;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--yazi);
+  background: var(--zemin);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1 { font-size: 1.5rem; margin: 0 0 0.5rem; }
+
+.yerlesim { min-height: 100dvh; display: flex; flex-direction: column; }
+.ust-bar {
+  position: sticky; top: 0; z-index: 1;
+  padding: 0.75rem 1rem; padding-top: max(0.75rem, env(safe-area-inset-top));
+  background: var(--ana-renk); color: var(--zemin);
+}
+.logo { font-weight: 700; font-size: 1.1rem; }
+.icerik { flex: 1; padding: 1rem; padding-bottom: 5rem; }
+
+.menu {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  display: flex; justify-content: space-around;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: #fff; border-top: 1px solid var(--cizgi);
+}
+.menu a {
+  flex: 1; text-align: center; padding: 0.9rem 0.25rem;
+  color: var(--yazi); text-decoration: none; font-size: 0.9rem;
+}
+.menu a.active { color: var(--ana-renk); font-weight: 700; }
+
+.rozet { display: inline-block; padding: 0.4rem 0.75rem; border-radius: 999px; background: #eee; }
+.rozet-bagli { background: #dff3e4; color: #1d6b34; }
+.rozet-baglanamadi { background: #fbe3e1; color: #9b2c22; }
+
+@media (min-width: 900px) {
+  .yerlesim { display: grid; grid-template-columns: 220px 1fr; grid-template-rows: auto 1fr; }
+  .ust-bar { grid-column: 1 / -1; }
+  .menu {
+    grid-column: 1; grid-row: 2;
+    position: static; flex-direction: column; justify-content: flex-start;
+    border-top: none; border-right: 1px solid var(--cizgi);
+  }
+  .menu a { flex: none; text-align: left; padding: 0.75rem 1rem; }
+  .icerik { grid-column: 2; grid-row: 2; padding: 1.5rem 2rem; }
+}

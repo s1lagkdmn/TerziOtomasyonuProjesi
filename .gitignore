@@ -1,0 +1,24 @@
+# Java / Maven
+backend/target/
+*.class
+*.log
+
+# Node / Vite
+frontend/node_modules/
+frontend/dist/
+frontend/dev-dist/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# Ortam ve gizli bilgiler
+.env
+.env.*
+!.env.example
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
