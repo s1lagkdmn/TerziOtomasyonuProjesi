@@ -1,0 +1,99 @@
+Table dukkan {
+  id bigint [pk]
+  ad varchar
+  yol_masrafi "numeric(12,2)"
+  kapora_orani "numeric(5,2)"
+  varsayilan_tedarik_suresi_gun int
+  dikim_suresi_gun int
+  montaj_tamponu_gun int
+  talep_yanit_suresi_saat int
+  min_alan_m2 "numeric(6,2)"
+  yuvarlama_tutari "numeric(12,2)"
+  kart_komisyon_orani "numeric(5,2)"
+  aktif boolean
+  olusturma_zamani timestamptz
+}
+Table calisan {
+  id bigint [pk]
+  tur varchar [note: 'PATRON | ELEMAN | TERZI']
+  ad varchar
+  soyad varchar
+  telefon varchar
+  eposta varchar [unique]
+  sifre_hash varchar
+  dukkan_id bigint [note: 'yalnızca ELEMAN için dolu']
+  aktif boolean
+  olusturma_zamani timestamptz
+}
+Table eleman_yetki {
+  eleman_id bigint [pk]
+  yetki varchar [pk, note: '13 yetki']
+}
+Table eleman_urun_kapsami {
+  eleman_id bigint [pk]
+  urun_ailesi varchar [pk]
+}
+Table ortaklik {
+  id bigint [pk]
+  dukkan_id bigint
+  patron_id bigint
+  yuzde "numeric(5,2)"
+  baslangic date
+  bitis date [null]
+}
+Table terzi_dukkan {
+  terzi_id bigint [pk]
+  dukkan_id bigint [pk]
+  baslangic date
+  aktif boolean
+}
+Table davet_kodu {
+  id bigint [pk]
+  dukkan_id bigint
+  kod "char(4)"
+  tur varchar [note: 'PATRON | ELEMAN | TERZI']
+  olusturan_id bigint
+  son_gecerlilik timestamptz
+  kullanan_id bigint [null]
+  kullanim_zamani timestamptz [null]
+  iptal boolean
+}
+Table davet_kodu_yetki {
+  davet_kodu_id bigint [pk]
+  yetki varchar [pk]
+}
+Table onay_talebi {
+  id bigint [pk]
+  dukkan_id bigint
+  tur varchar [note: 'YENI_PATRON | YUZDE | AYRILMA']
+  acan_id bigint
+  hedef_calisan_id bigint [null]
+  durum varchar
+  olusturma_zamani timestamptz
+  son_gecerlilik timestamptz
+}
+Table onay_talebi_dagilim {
+  onay_talebi_id bigint [pk]
+  patron_id bigint [pk]
+  yuzde "numeric(5,2)"
+}
+Table onay_talebi_oy {
+  onay_talebi_id bigint [pk]
+  patron_id bigint [pk]
+  karar varchar
+  zaman timestamptz
+}
+Ref: calisan.dukkan_id > dukkan.id
+Ref: eleman_yetki.eleman_id > calisan.id
+Ref: eleman_urun_kapsami.eleman_id > calisan.id
+Ref: ortaklik.dukkan_id > dukkan.id
+Ref: ortaklik.patron_id > calisan.id
+Ref: terzi_dukkan.terzi_id > calisan.id
+Ref: terzi_dukkan.dukkan_id > dukkan.id
+Ref: davet_kodu.dukkan_id > dukkan.id
+Ref: davet_kodu.olusturan_id > calisan.id
+Ref: davet_kodu_yetki.davet_kodu_id > davet_kodu.id
+Ref: onay_talebi.dukkan_id > dukkan.id
+Ref: onay_talebi.acan_id > calisan.id
+Ref: onay_talebi_dagilim.onay_talebi_id > onay_talebi.id
+Ref: onay_talebi_oy.onay_talebi_id > onay_talebi.id

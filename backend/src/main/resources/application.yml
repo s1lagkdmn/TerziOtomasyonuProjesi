@@ -8,14 +8,13 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
+      # Tablolar database/ klasöründeki SQL dosyalarıyla elle oluşturulur.
+      # Hibernate tablo oluşturmaz, yalnızca entity'lerin tablolarla uyumunu kontrol eder.
       ddl-auto: validate
     properties:
       hibernate:
         jdbc:
           time_zone: Europe/Istanbul
-  flyway:
-    enabled: true
-    locations: classpath:db/migration
 
 server:
   port: 8080

@@ -1,0 +1,186 @@
+Table dukkan {
+  id bigint [pk]
+}
+Table tedarikci {
+  id bigint [pk]
+  dukkan_id bigint
+  ad varchar
+  telefon varchar
+  gelis_suresi_gun int [null]
+}
+Table urun_turu {
+  id bigint [pk]
+  dukkan_id bigint
+  ad varchar
+  aile varchar [note: 'KUMASLI | MEKANIZMALI | METRELIK | TADILAT']
+}
+Table kar_kurali {
+  id bigint [pk]
+  urun_turu_id bigint [unique]
+  tur varchar [note: 'SABIT | YUZDE']
+  birim varchar [note: 'METRE | METREKARE | PERDE_BASI']
+  tutar "numeric(12,2)"
+}
+Table dahili_fiyat {
+  id bigint [pk]
+  dukkan_id bigint
+  islem varchar [note: 'DIKIS, MONTAJ, BOY_KISALTMA ...']
+  birim varchar
+  tutar "numeric(12,2)"
+}
+Table kumas {
+  id bigint [pk]
+  dukkan_id bigint
+  kod varchar
+  ad varchar
+  alis_fiyati "numeric(12,2)"
+  top_eni "numeric(6,2)"
+  tedarikci_id bigint
+  aktif boolean
+}
+Table kornis_tipi {
+  id bigint [pk]
+  dukkan_id bigint
+  ad varchar
+  aparat varchar
+  tarlatan_gerekli boolean
+}
+Table kornis_modeli {
+  id bigint [pk]
+  dukkan_id bigint
+  kod varchar
+  ad varchar
+  metre_fiyati "numeric(12,2)"
+  tedarikci_id bigint
+}
+Table mekanizma_modeli {
+  id bigint [pk]
+  dukkan_id bigint
+  kod varchar
+  ad varchar
+  tur varchar [note: 'STOR | JALUZI']
+  m2_fiyati "numeric(12,2)"
+  tedarikci_id bigint
+}
+Table musteri {
+  id bigint [pk]
+  dukkan_id bigint
+  ad varchar
+  soyad varchar
+  telefon varchar
+  notlar text
+  bildirim_kanali varchar [note: 'TELEGRAM | YOK']
+  telegram_chat_id varchar [null]
+  kvkk_onay_zamani timestamptz [null]
+  anonimlestirildi boolean
+}
+Table adres {
+  id bigint [pk]
+  musteri_id bigint
+  baslik varchar
+  acik_adres text
+  ilce varchar
+}
+Table siparis {
+  id bigint [pk]
+  dukkan_id bigint
+  siparis_no varchar
+  musteri_id bigint
+  adres_id bigint [null]
+  tarih timestamptz
+  istenen_teslim_tarihi date [null]
+  durum varchar
+  montaj_istendi boolean
+  tahmini_ucret "numeric(12,2)"
+  onerilen_fiyat "numeric(12,2)"
+  montaj_ucreti "numeric(12,2)"
+  yol_masrafi "numeric(12,2)"
+  indirim "numeric(12,2)"
+  ek_ucret "numeric(12,2)"
+  kesin_fiyat "numeric(12,2)" [null]
+  kaporasiz_baslatildi boolean
+  iptal_gerekcesi text [null]
+  fatura_no varchar [null]
+  surum bigint
+}
+Table oda {
+  id bigint [pk]
+  siparis_id bigint
+  ad varchar
+}
+Table siparis_kalemi {
+  id bigint [pk]
+  oda_id bigint
+  cam_aciklamasi varchar
+  urun_turu_id bigint
+  aile varchar
+  fiyat "numeric(12,2)"
+  malzeme_maliyeti "numeric(12,2)"
+  iscilik_maliyeti "numeric(12,2)"
+  uretim_durumu varchar
+  surum bigint
+}
+Table kumasli_kalem {
+  kalem_id bigint [pk]
+  kumas_id bigint
+  kornis_tipi_id bigint
+  pile_tipi varchar
+  pile_orani "numeric(4,2)"
+  kanat_sayisi int
+  kanat_yonu varchar [null]
+}
+Table mekanizmali_kalem {
+  kalem_id bigint [pk]
+  mekanizma_modeli_id bigint
+  stor_turu varchar [null, note: 'NORMAL | ZEBRA']
+}
+Table metrelik_kalem {
+  kalem_id bigint [pk]
+  kornis_modeli_id bigint
+  metre "numeric(6,2)"
+}
+Table tadilat_kalemi {
+  kalem_id bigint [pk]
+  urun varchar
+  perde_adedi int
+}
+Table tadilat_islemi {
+  id bigint [pk]
+  kalem_id bigint
+  tur varchar [note: 'EN_KISALTMA, BOY_KISALTMA, EKSIK_DUGME ...']
+  miktar "numeric(8,2)"
+}
+Table olcu {
+  id bigint [pk]
+  kalem_id bigint
+  tur varchar [note: 'TAHMINI | EVDE | MUSTERI_KESIN']
+  en "numeric(6,2)"
+  boy "numeric(6,2)"
+  giren_id bigint
+  zaman timestamptz
+}
+Ref: tedarikci.dukkan_id > dukkan.id
+Ref: urun_turu.dukkan_id > dukkan.id
+Ref: kar_kurali.urun_turu_id - urun_turu.id
+Ref: dahili_fiyat.dukkan_id > dukkan.id
+Ref: kumas.tedarikci_id > tedarikci.id
+Ref: kornis_modeli.tedarikci_id > tedarikci.id
+Ref: mekanizma_modeli.tedarikci_id > tedarikci.id
+Ref: musteri.dukkan_id > dukkan.id
+Ref: adres.musteri_id > musteri.id
+Ref: siparis.dukkan_id > dukkan.id
+Ref: siparis.musteri_id > musteri.id
+Ref: siparis.adres_id > adres.id
+Ref: oda.siparis_id > siparis.id
+Ref: siparis_kalemi.oda_id > oda.id
+Ref: siparis_kalemi.urun_turu_id > urun_turu.id
+Ref: kumasli_kalem.kalem_id - siparis_kalemi.id
+Ref: mekanizmali_kalem.kalem_id - siparis_kalemi.id
+Ref: metrelik_kalem.kalem_id - siparis_kalemi.id
+Ref: tadilat_kalemi.kalem_id - siparis_kalemi.id
+Ref: kumasli_kalem.kumas_id > kumas.id
+Ref: kumasli_kalem.kornis_tipi_id > kornis_tipi.id
+Ref: mekanizmali_kalem.mekanizma_modeli_id > mekanizma_modeli.id
+Ref: metrelik_kalem.kornis_modeli_id > kornis_modeli.id
+Ref: tadilat_islemi.kalem_id > tadilat_kalemi.kalem_id
+Ref: olcu.kalem_id > siparis_kalemi.id

@@ -1,0 +1,95 @@
+Table dukkan {
+  id bigint [pk]
+}
+Table calisan {
+  id bigint [pk]
+}
+Table siparis {
+  id bigint [pk]
+}
+Table musteri {
+  id bigint [pk]
+}
+Table dikis_talebi {
+  id bigint [pk]
+}
+Table tedarik_siparisi {
+  id bigint [pk]
+}
+Table maas_tanimi {
+  id bigint [pk]
+  eleman_id bigint
+  aylik_tutar "numeric(12,2)"
+  baslangic date
+}
+Table terzi_hakedisi {
+  id bigint [pk]
+  dukkan_id bigint
+  terzi_id bigint
+  dikis_talebi_id bigint [unique]
+  tutar "numeric(12,2)"
+}
+Table calisan_odemesi {
+  id bigint [pk]
+  dukkan_id bigint
+  alici_id bigint
+  tur varchar [note: 'MAAS | AVANS | TERZI_HAKEDISI']
+  tutar "numeric(12,2)"
+  tarih date
+  terzi_hakedisi_id bigint [null]
+}
+Table dekont {
+  id bigint [pk]
+  calisan_odemesi_id bigint
+  dosya_yolu varchar
+  yukleme_zamani timestamptz
+}
+Table gider {
+  id bigint [pk]
+  dukkan_id bigint
+  tur varchar [note: 'FABRIKA | TERZI | MAAS | KIRA | ELEKTRIK | SU | KOMISYON | DIGER']
+  tutar "numeric(12,2)"
+  tarih date
+  aciklama text
+  otomatik boolean
+  calisan_odemesi_id bigint [null]
+  tedarik_siparisi_id bigint [null]
+}
+Table bildirim {
+  id bigint [pk]
+  alici_id bigint
+  metin text
+  okundu boolean
+  zaman timestamptz
+}
+Table sistem_hareketi {
+  id bigint [pk]
+  dukkan_id bigint
+  siparis_id bigint [null]
+  yapan_id bigint [null]
+  aciklama text
+  zaman timestamptz
+}
+Table musteri_mesaji {
+  id bigint [pk]
+  musteri_id bigint
+  tur varchar
+  icerik text
+  durum varchar [note: 'BEKLIYOR | GONDERILDI | BASARISIZ']
+  deneme_sayisi int
+  son_hata text [null]
+  zaman timestamptz
+}
+Ref: maas_tanimi.eleman_id > calisan.id
+Ref: terzi_hakedisi.terzi_id > calisan.id
+Ref: terzi_hakedisi.dikis_talebi_id - dikis_talebi.id
+Ref: calisan_odemesi.alici_id > calisan.id
+Ref: calisan_odemesi.terzi_hakedisi_id > terzi_hakedisi.id
+Ref: dekont.calisan_odemesi_id > calisan_odemesi.id
+Ref: gider.dukkan_id > dukkan.id
+Ref: gider.calisan_odemesi_id > calisan_odemesi.id
+Ref: gider.tedarik_siparisi_id > tedarik_siparisi.id
+Ref: bildirim.alici_id > calisan.id
+Ref: sistem_hareketi.dukkan_id > dukkan.id
+Ref: sistem_hareketi.siparis_id > siparis.id
+Ref: musteri_mesaji.musteri_id > musteri.id

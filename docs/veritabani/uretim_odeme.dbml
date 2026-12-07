@@ -1,0 +1,157 @@
+Table dukkan {
+  id bigint [pk]
+}
+Table calisan {
+  id bigint [pk]
+}
+Table siparis {
+  id bigint [pk]
+}
+Table siparis_kalemi {
+  id bigint [pk]
+}
+Table tedarikci {
+  id bigint [pk]
+}
+Table tedarik_siparisi {
+  id bigint [pk]
+  dukkan_id bigint
+  tedarikci_id bigint
+  durum varchar [note: 'SOYLENECEK | VERILDI | KARGODA | TESLIM_ALINDI']
+  en_gec_soyleme_tarihi date
+  verilme_tarihi date [null]
+  tahmini_tutar "numeric(12,2)"
+  gercek_tutar "numeric(12,2)" [null]
+  teslim_zamani timestamptz [null]
+}
+Table tedarik_siparisi_kalem {
+  tedarik_siparisi_id bigint [pk]
+  kalem_id bigint [pk]
+}
+Table terzi_fiyat_listesi {
+  id bigint [pk]
+  terzi_id bigint
+  dukkan_id bigint [null, note: 'null = ana liste']
+  guncelleme_zamani timestamptz
+}
+Table terzi_fiyat_kalemi {
+  id bigint [pk]
+  liste_id bigint
+  islem varchar
+  birim varchar
+  tutar "numeric(12,2)"
+}
+Table dikis_talebi {
+  id bigint [pk]
+  dukkan_id bigint
+  siparis_id bigint
+  olusturan_id bigint
+  durum varchar
+  kabul_eden_terzi_id bigint [null]
+  kabul_ucreti "numeric(12,2)" [null]
+  olusturma_zamani timestamptz
+  surum bigint [note: '@Version']
+}
+Table dikis_talebi_kalem {
+  dikis_talebi_id bigint [pk]
+  kalem_id bigint [pk]
+}
+Table talep_gonderimi {
+  id bigint [pk]
+  dikis_talebi_id bigint
+  terzi_id bigint
+  yanit varchar [note: 'BEKLIYOR | KABUL | RET']
+  gerekce text [null]
+  yanit_zamani timestamptz [null]
+}
+Table is_kaydi {
+  id bigint [pk]
+  dukkan_id bigint
+  siparis_id bigint
+  tur varchar [note: 'OLCU | MONTAJ | KUMASI_TERZIYE_GOTUR | PERDEYI_TERZIDEN_AL | TADILAT_TASIMA']
+  durum varchar
+  sorumlu_id bigint [null]
+  olusturma_zamani timestamptz
+  surum bigint
+}
+Table is_katilimi {
+  id bigint [pk]
+  is_id bigint
+  calisan_id bigint
+  durum varchar [note: 'DAVET | KABUL | RET | GERI_CEKILDI']
+  erisim_bitis timestamptz [null]
+}
+Table randevu {
+  id bigint [pk]
+  is_id bigint [unique]
+  tarih_saat timestamptz
+  notlar text
+  musteri_onayi varchar [note: 'BEKLIYOR | ONAYLADI | BASKA_ZAMAN']
+}
+Table odeme {
+  id bigint [pk]
+  dukkan_id bigint
+  siparis_id bigint
+  tur varchar [note: 'YOL_MASRAFI | KAPORA | ARA | KALAN | TAKSIT | IADE']
+  yontem varchar [note: 'NAKIT | KART | IBAN']
+  tutar "numeric(12,2)"
+  durum varchar [note: 'TEYIT_BEKLIYOR | TEYITLI']
+  alan_id bigint
+  teyit_eden_id bigint [null]
+  teyit_zamani timestamptz [null]
+  taksit_id bigint [null]
+  zaman timestamptz
+}
+Table makbuz {
+  id bigint [pk]
+  odeme_id bigint [unique]
+  makbuz_no varchar [unique]
+  pdf_yolu varchar
+  telegram_gonderildi boolean
+}
+Table taksit_secenegi {
+  id bigint [pk]
+  dukkan_id bigint
+  taksit_sayisi int
+  vade_farki_orani "numeric(5,2)"
+}
+Table taksit_plani {
+  id bigint [pk]
+  siparis_id bigint [unique]
+  toplam_tutar "numeric(12,2)"
+  vade_farki_orani "numeric(5,2)"
+}
+Table taksit {
+  id bigint [pk]
+  plan_id bigint
+  no int
+  vade date
+  tutar "numeric(12,2)"
+  odendi boolean
+  hatirlatma_sayisi int
+}
+Ref: tedarik_siparisi.dukkan_id > dukkan.id
+Ref: tedarik_siparisi.tedarikci_id > tedarikci.id
+Ref: tedarik_siparisi_kalem.tedarik_siparisi_id > tedarik_siparisi.id
+Ref: tedarik_siparisi_kalem.kalem_id > siparis_kalemi.id
+Ref: terzi_fiyat_listesi.terzi_id > calisan.id
+Ref: terzi_fiyat_listesi.dukkan_id > dukkan.id
+Ref: terzi_fiyat_kalemi.liste_id > terzi_fiyat_listesi.id
+Ref: dikis_talebi.siparis_id > siparis.id
+Ref: dikis_talebi.kabul_eden_terzi_id > calisan.id
+Ref: dikis_talebi_kalem.dikis_talebi_id > dikis_talebi.id
+Ref: dikis_talebi_kalem.kalem_id > siparis_kalemi.id
+Ref: talep_gonderimi.dikis_talebi_id > dikis_talebi.id
+Ref: talep_gonderimi.terzi_id > calisan.id
+Ref: is_kaydi.siparis_id > siparis.id
+Ref: is_kaydi.sorumlu_id > calisan.id
+Ref: is_katilimi.is_id > is_kaydi.id
+Ref: is_katilimi.calisan_id > calisan.id
+Ref: randevu.is_id - is_kaydi.id
+Ref: odeme.siparis_id > siparis.id
+Ref: odeme.alan_id > calisan.id
+Ref: odeme.taksit_id > taksit.id
+Ref: makbuz.odeme_id - odeme.id
+Ref: taksit_secenegi.dukkan_id > dukkan.id
+Ref: taksit_plani.siparis_id - siparis.id
+Ref: taksit.plan_id > taksit_plani.id
